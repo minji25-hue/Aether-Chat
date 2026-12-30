@@ -44,7 +44,7 @@
       height: calc(var(--vh) * 100);
       display: flex;
       overflow: hidden;
-      padding-top: env(safe-area-inset-top);
+      padding-top: calc(env(safe-area-inset-top) + 12px);
     }
 
     /* 사이드바 (데스크톱 고정 / 모바일 드로어) */
@@ -931,6 +931,13 @@ ${modeGuide}` }]
 
     syncViewport();
     renderAll();
+    document.addEventListener('focusin', (e) => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+    setTimeout(() => {
+      e.target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 300);
+  }
+});
   </script>
 </body>
 </html>
