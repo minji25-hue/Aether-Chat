@@ -361,6 +361,13 @@
       .sidebar.open { transform: translateX(0); }
       .mode-switch button { padding: 5px 6px; font-size: 10.5px; }
     }
+    #appRoot [style*="overflow-y: auto"],
+#appRoot [class*="drawer"],
+#appRoot [class*="panel"],
+#appRoot [class*="menu"] {
+  padding-bottom: 380px;
+  scroll-padding-bottom: 380px;
+}
   </style>
 </head>
 <body>
