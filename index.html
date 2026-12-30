@@ -931,13 +931,27 @@ ${modeGuide}` }]
 
     syncViewport();
     renderAll();
-    document.addEventListener('focusin', (e) => {
-  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
-    setTimeout(() => {
-      e.target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }, 300);
-  }
-});
+        document.addEventListener('focusin', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+        const scroller = e.target.closest('.drawer-body, .menu-body, .panel-body, .tab-content') || document.querySelector('#drawerBody');
+        if (scroller) {
+          scroller.style.paddingBottom = '360px';
+          setTimeout(() => {
+            const top = e.target.offsetTop - 120;
+            scroller.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+          }, 350);
+        }
+      }
+    });
+
+    document.addEventListener('focusout', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+        const scroller = e.target.closest('.drawer-body, .menu-body, .panel-body, .tab-content') || document.querySelector('#drawerBody');
+        if (scroller) {
+          setTimeout(() => { scroller.style.paddingBottom = ''; }, 200);
+        }
+      }
+    });
   </script>
 </body>
 </html>
