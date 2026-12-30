@@ -764,6 +764,7 @@
       if (!confirm("현재 캐릭터의 대화 기록을 삭제할까요?")) return;
       state.chats[state.activeCharId] = [];
       document.getElementById("typingIndicatorRow")?.remove();
+      document.getElementById("typingIndicatorRow")?.remove();
       saveState();
       renderChat();
     }
@@ -813,7 +814,7 @@
       saveState();
       renderChat();
 
-      if (!state.apiKey) {
+      if (!state.apiKey || !state.apiKey.trim()) {
         list.push({ role: "model", text: "설정 탭에서 Gemini API 키를 먼저 저장해 주세요.", time: nowTime() });
         saveState();
         renderChat();
@@ -832,32 +833,62 @@
         ? "카카오톡 채팅처럼 1~3문장으로 짧고 자연스럽게 답장해. *행동 묘사*는 빼."
         : "역할극 대화형으로 *행동/표정 묘사*와 대사를 자연스럽게 섞어 답장해.";
 
-      try {
-        const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              system_instruction: {
-                parts: [{ text: `이름: ${ch.name}
+      const payload = JSON.stringify({
+        system_instruction: {
+          parts: [{ text: `이름: ${ch.name}
 설정: ${ch.prompt}
 사용자(${state.personaName}): ${state.personaDesc}
 ${modeGuide}` }]
-              },
-              contents: list.slice(-20).map(m => ({
-                role: m.role === "user" ? "user" : "model",
-                parts: [{ text: m.text }]
-              }))
-            })
+        },
+        contents: list.slice(-20).map(m => ({
+          role: m.role === "user" ? "user" : "model",
+          parts: [{ text: m.text }]
+        }))
+      });
+
+      const modelsToTry = ["gemini-2.5-flash", "gemini-2.0-flash"];
+      let reply = "";
+      let lastError = "";
+
+      for (const modelName of modelsToTry) {
+        try {
+          const res = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(state.apiKey.trim())}`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: payload
+            }
+          );
+          const rawText = await res.text();
+          let data = null;
+          try { data = JSON.parse(rawText); } catch (_) {}
+
+          if (!res.ok) {
+            const apiMsg = data?.error?.message || rawText || res.statusText;
+            const apiStatus = data?.error?.status || "";
+            lastError = `[${modelName} · HTTP ${res.status}${apiStatus ? " " + apiStatus : ""}] ${apiMsg}`;
+            if (res.status === 404) continue;
+            break;
           }
-        );
-        const data = await res.json();
-        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || "응답을 가져오지 못했습니다.";
-        list.push({ role: "model", text: reply, time: nowTime() });
-      } catch (_) {
-        list.push({ role: "model", text: "네트워크 오류가 발생했습니다.", time: nowTime() });
+
+          const parts = data?.candidates?.[0]?.content?.parts || [];
+          const candidateText = parts.map(p => p?.text || "").join("").trim();
+          if (candidateText) {
+            reply = candidateText;
+            break;
+          }
+
+          const blockReason = data?.promptFeedback?.blockReason || data?.candidates?.[0]?.finishReason || "EMPTY_CANDIDATES";
+          lastError = `[${modelName}] 응답 본문이 비어 있습니다. (${blockReason})`;
+          break;
+        } catch (err) {
+          lastError = `[${modelName} · 네트워크 오류] ${err?.message || "요청 실패"}`;
+          break;
+        }
       }
+
+      list.push({ role: "model", text: reply || `API 오류: ${lastError}`, time: nowTime() });
       saveState();
       renderChat();
     }
