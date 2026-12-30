@@ -363,19 +363,11 @@
     }
     @media (max-width: 768px) {
   #appRoot .sidebar.open {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
     overflow-y: auto !important;
     -webkit-overflow-scrolling: touch;
-    padding-bottom: 80px !important;
+    overscroll-behavior: contain;
+    padding-bottom: 45vh !important;
   }
-}
-#appRoot .sidebar input,
-#appRoot .sidebar textarea {
-  scroll-margin-bottom: 360px;
 }
   </style>
 </head>
@@ -948,26 +940,15 @@ ${modeGuide}` }]
     syncViewport();
     renderAll();
         document.addEventListener('focusin', (e) => {
-      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
-        const scroller = e.target.closest('.drawer-body, .menu-body, .panel-body, .tab-content') || document.querySelector('#drawerBody');
-        if (scroller) {
-          scroller.style.paddingBottom = '360px';
-          setTimeout(() => {
-            const top = e.target.offsetTop - 120;
-            scroller.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
-          }, 350);
-        }
-      }
-    });
-
-    document.addEventListener('focusout', (e) => {
-      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
-        const scroller = e.target.closest('.drawer-body, .menu-body, .panel-body, .tab-content') || document.querySelector('#drawerBody');
-        if (scroller) {
-          setTimeout(() => { scroller.style.paddingBottom = ''; }, 200);
-        }
-      }
-    });
+  if (e.target.matches('.sidebar input, .sidebar textarea')) {
+    const vv = window.visualViewport;
+    const offset = vv ? Math.max(180, window.innerHeight - vv.height + 80) : 280;
+    e.target.style.scrollMarginBottom = `${offset}px`;
+    setTimeout(() => {
+      e.target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    }, 250);
+  }
+});
   </script>
 </body>
 </html>
