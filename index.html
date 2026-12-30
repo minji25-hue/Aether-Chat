@@ -361,10 +361,20 @@
       .sidebar.open { transform: translateX(0); }
       .mode-switch button { padding: 5px 6px; font-size: 10.5px; }
     }
-    #appRoot [style*="overflow-y: auto"],
+    #appRoot,
+#appRoot * {
+  -webkit-tap-highlight-color: transparent;
+}
+#appRoot [style*="overflow-y: auto"],
+#appRoot .sidebar,
 #appRoot [class*="drawer"],
 #appRoot [class*="panel"],
 #appRoot [class*="menu"] {
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  min-height: 0;
   padding-bottom: 380px;
   scroll-padding-bottom: 380px;
 }
