@@ -846,7 +846,7 @@ ${modeGuide}` }]
         }))
       });
 
-      const modelsToTry = ["gemini-3.8-flash", "gemini-2.5-flash"];
+      const modelsToTry = ["gemini-2.5-flash", "gemini-3.8-flash"];
       let reply = "";
       let lastError = "";
 
@@ -884,7 +884,7 @@ ${modeGuide}` }]
           break;
         } catch (err) {
           lastError = `[${modelName} · 네트워크 오류] ${err?.message || "요청 실패"}`;
-          break;
+          continue;
         }
       }
 
